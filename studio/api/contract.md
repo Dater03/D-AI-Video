@@ -16,6 +16,22 @@ All JSON errors use `{ "error": "human readable message" }`. Mutating requests r
 | GET | `/api/renders/:id` | 200 `{ id, status, progress, error?, url? }`; status queued/rendering/complete/failed. Unknown → 404. |
 | GET | `/exports/:name` | Completed H.264 MP4. Uploaded voice/music mixed as AAC at selected volumes. No audio is synthesized automatically. |
 
+## Code Engine pipeline (B1–B9 via Codex CLI)
+
+Studio starts `codex exec` (first turn) or `codex exec resume <thread>` (later turns) with the `directing-stickman-videos` skill. Each pipeline has its own Codex working folder at `data/pipelines/<id>/project/`. Prompts go to stdin, never into a shell command line. One Codex turn runs at a time. Sandbox: `danger-full-access` by default; set `STUDIO_CODEX_SANDBOX=workspace-write|read-only` to restrict it. `CODEX_BIN` overrides the Codex executable. `FFMPEG`/`FFPROBE` and their folders are passed to Codex.
+
+| Method | Path | Contract |
+| --- | --- | --- |
+| GET | `/api/pipelines/status` | 200 `{ codex: { available, version }, ffmpeg, ffprobe, skill, skillDependencies, sandbox, busy }`. |
+| GET | `/api/pipelines` | 200: pipeline summaries, newest first. |
+| POST | `/api/pipelines` | `{ style: B1…B9, ratio: 16:9\|9:16, duration: 10–900, language, topic, notes?, voice? }` → 201 and starts turn 1. `voice` is a `/media/` audio upload, copied to `project/inputs/`. Invalid → 400; another turn running → 409; no Codex → 503. |
+| GET | `/api/pipelines/:id` | 200: metadata, turns (user input + Codex final message, status, error), `status_file` (sanitized `studio-status.json`), `media` (MP4/SRT/VTT in the project), `log` (last turn's parsed Codex events). Unknown → 404. |
+| POST | `/api/pipelines/:id/messages` | `{ text }` → 202 and resumes the same Codex thread with the user's reply or approval. Running → 409. |
+| POST | `/api/pipelines/:id/cancel` | 202 and stops the running Codex process tree; nothing running → 409. |
+| GET | `/api/pipelines/:id/file?path=REL` | Serves a media/text file inside that pipeline's project folder only (realpath checked; allowed extensions only). Otherwise 404. |
+
+Codex writes `studio-status.json` (`stage`, `summary`, `preview`, `final`, `question`) at the end of each turn. Paths outside the project are dropped. Approval in Studio means the user's own reply is sent to Codex; Studio never records an approval by itself.
+
 ## Project schema (version 1)
 
 `schemaVersion: 1`, `name` (1–120 chars), `width/height` from 1280×720, 1920×1080, 720×1280 or 1080×1920; `fps: 24|30|60`; 1–40 scenes, total runtime <= 180 seconds, <= 100 layers per scene. Each scene has a unique `id`, `name`, `duration` (0.5–30s), hex `background`, optional `caption`, and `layers`.

@@ -19,7 +19,20 @@ Yêu cầu Node.js 22.12+. Dependency `ffmpeg-static` tải FFmpeg cho máy khi 
 
 ## Cách dùng
 
-Thanh **Code Engine** phía trên có đủ **B1–B9** theo repository. Nhấp một phong cách để xem mô tả và mở đúng tài liệu hướng dẫn; có thể chuyển bằng phím trái/phải, Home/End. Lựa chọn được nhớ trong trình duyệt. Thanh này hiện dùng để chọn phong cách tham khảo, chưa thay đổi renderer hay nội dung dự án; preview và xuất MP4 vẫn dùng Canvas Engine, trạng thái **Chưa nối pipeline** được hiển thị rõ.
+Thanh **Code Engine** phía trên có đủ **B1–B9** theo repository. Nhấp một phong cách để xem mô tả và mở đúng tài liệu hướng dẫn; có thể chuyển bằng phím trái/phải, Home/End. Lựa chọn được nhớ trong trình duyệt.
+
+### Dựng video B1–B9 bằng Codex (pipeline thật)
+
+Nút **Dựng Bx bằng Codex** mở bảng pipeline. Studio gọi Codex CLI (`codex exec`) chạy skill `directing-stickman-videos` đúng phong cách đã chọn, trong thư mục riêng `data/pipelines/<id>/project/`.
+
+1. Chọn phong cách, nhập chủ đề/kịch bản/link, khung hình, thời lượng, ngôn ngữ. Có thể tải file giọng đọc của bạn lên (Codex sẽ dùng đúng file đó, không tạo lại).
+2. **Bắt đầu với Codex**. Theo dõi nhật ký lệnh của Codex. Codex kiểm tra công cụ, viết kịch bản rồi dừng.
+3. Đọc kịch bản → **Duyệt kịch bản** hoặc gõ góp ý. Codex làm bản mẫu ~20 giây rồi dừng; video hiện ngay trong bảng.
+4. Xem bản mẫu → **Duyệt bản mẫu & render bản đầy đủ** hoặc yêu cầu sửa. Codex render video cuối, kiểm tra theo skill, hiện video cuối để bạn xem và mở/tải.
+
+Yêu cầu: Codex CLI đã đăng nhập và **còn credit**; FFmpeg + FFprobe (renderer B1–B4 cần FFprobe: `winget install --id Gyan.FFmpeg -e`). Nguồn giọng đọc: file tải lên, hoặc công cụ giọng đọc mà phiên Codex có (ví dụ skill ElevenLabs cần `ELEVENLABS_API_KEY`).
+
+Lưu ý: Codex chạy với quyền `danger-full-access` (không sandbox) theo mặc định và dùng quota của bạn; đặt `STUDIO_CODEX_SANDBOX=workspace-write` để giới hạn. Mỗi lượt có thể mất nhiều phút. Một lượt Codex chạy tại một thời điểm. Khởi động lại Studio khi Codex đang chạy sẽ ngắt lượt đó; gửi tin nhắn để tiếp tục cùng phiên.
 
 1. Chọn **Mẫu video** để tạo dự án: explainer, typography, product hoặc canvas trắng. Chọn ngang 16:9 hoặc dọc 9:16 ngay từ đầu.
 2. Chọn cảnh bên trái. Sửa thời lượng, màu nền, phụ đề ở bảng phải. Thêm văn bản, nhân vật code, hình khối hoặc ảnh của bạn.
@@ -32,7 +45,7 @@ Ctrl+S lưu, Space phát/dừng, Ctrl+Z hoàn tác, Ctrl+Shift+Z làm lại, Del
 
 ## Phạm vi bản đầu
 
-- Canvas Engine riêng, không thay đổi các runtime hay quy trình duyệt B1–B9. Nhân vật code và mẫu Studio **không phải** bản tái tạo phong cách mẫu đã được duyệt của B1–B9.
+- Canvas Engine riêng, không thay đổi các runtime hay quy trình duyệt B1–B9. Nhân vật code và mẫu Studio **không phải** bản tái tạo phong cách mẫu đã được duyệt của B1–B9; video đúng phong cách B1–B9 đi qua pipeline Codex ở trên.
 - Giới hạn 40 cảnh, 180 giây, 100 lớp mỗi cảnh, file media 50 MB. Mỗi lần xuất một video.
 - Phụ đề hiện theo thời lượng cảnh. Chưa có tự chuyển giọng nói thành chữ, tự căn từng từ hoặc tạo voice bằng ElevenLabs trong giao diện. Có thể tạo audio bằng skill rồi nhập vào.
 - Hỗ trợ text, hình khối, người que code và ảnh PNG/JPG/WebP; chưa hỗ trợ nhập clip video, rig nhân vật hay keyframe tùy ý.

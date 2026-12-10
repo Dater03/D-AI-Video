@@ -65,6 +65,7 @@ import {
 import { renderFrame, logicalSize } from "../shared/renderer.js";
 import { projectSchema } from "../server/schema.mjs";
 import StyleTaskbar from "./StyleTaskbar.jsx";
+import PipelinePanel from "./PipelinePanel.jsx";
 
 const icons = {
   text: Type,
@@ -255,7 +256,8 @@ export default function App() {
     [newName, setNewName] = useState(""),
     [assets, setAssets] = useState([]),
     [uploading, setUploading] = useState(false),
-    [query, setQuery] = useState("");
+    [query, setQuery] = useState(""),
+    [pipelineStyle, setPipelineStyle] = useState(null);
   const currentProject = useRef(project),
     exportSnapshot = useRef(null);
   currentProject.current = project;
@@ -614,6 +616,8 @@ export default function App() {
   }
   useEffect(() => {
     function key(e) {
+      // The Codex pipeline overlay owns the keyboard while it is open.
+      if (pipelineStyle) return;
       const edit =
         ["INPUT", "TEXTAREA", "SELECT"].includes(e.target.tagName) ||
         e.target.isContentEditable;
@@ -855,7 +859,20 @@ export default function App() {
           <span className="avatar">D</span>
         </div>
       </header>
-      <StyleTaskbar />
+      <StyleTaskbar
+        codexReady={health ? Boolean(health.codex) : null}
+        onOpenPipeline={(styleId) => {
+          setPlaying(false);
+          setPipelineStyle(styleId);
+        }}
+      />
+      {pipelineStyle && health && (
+        <PipelinePanel
+          api={api}
+          initialStyle={pipelineStyle}
+          onClose={() => setPipelineStyle(null)}
+        />
+      )}
       <aside className="nav-rail">
         <div className="rail-main">
           <IconButton

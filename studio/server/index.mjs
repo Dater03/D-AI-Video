@@ -11,6 +11,7 @@ import { GlobalFonts } from "@napi-rs/canvas";
 import ffmpegStatic from "ffmpeg-static";
 import { projectSchema, mediaSource } from "./schema.mjs";
 import { encodeVideo } from "./render.mjs";
+import { createPipeline, locate } from "./pipeline.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const repo = path.resolve(root, ".."),
@@ -24,6 +25,7 @@ const font = path.join(skillAssets, "fonts/NotoSans.ttf");
 if (!GlobalFonts.registerFromPath(font, "Studio"))
   throw new Error("Không tải được font NotoSans của D-Video");
 const ffmpeg = process.env.FFMPEG || ffmpegStatic;
+const ffprobe = process.env.FFPROBE || locate("ffprobe");
 const encoderReady = () =>
   Boolean(ffmpeg) &&
   spawnSync(ffmpeg, ["-version"], { windowsHide: true, stdio: "ignore" })
@@ -66,6 +68,7 @@ app.get("/api/health", (req, res) =>
     token,
     renderer: true,
     ffmpeg: encoderReady(),
+    codex: pipeline.codex.available,
     version: "0.1.0",
   }),
 );
@@ -253,6 +256,15 @@ app.get("/exports/:name", async (req, res) => {
   if (job?.status !== "complete") return res.status(404).end();
   res.sendFile(path.join(data, "exports", req.params.name));
 });
+// Code Engine B1–B9: Studio drives Codex CLI with the directing-stickman-videos skill.
+const pipeline = await createPipeline({
+  data,
+  repo,
+  ffmpeg,
+  ffprobe,
+  resolveUpload: resolveMedia,
+});
+app.use("/api/pipelines", pipeline.router);
 app.use("/api", (req, res) =>
   res.status(404).json({ error: "Không tìm thấy API" }),
 );

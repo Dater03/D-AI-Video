@@ -10,103 +10,26 @@ import {
   Landmark,
   PencilRuler,
   ExternalLink,
+  Bot,
 } from "lucide-react";
+import { CODE_ENGINE_STYLES } from "../shared/code-engine.js";
 import "./style-taskbar.css";
 
 const preferenceKey = "d-video-studio-reference-style-v1";
 const sourceRoot =
   "https://github.com/Dater03/D-Video/blob/main/skills/directing-stickman-videos/references/";
-const styles = [
-  {
-    id: "B1",
-    name: "Nét vẽ tối giản",
-    english: "Minimal Line Art",
-    icon: Paintbrush,
-    color: "#c6f178",
-    description:
-      "Nét mảnh, nhân vật biểu cảm và hình ảnh ẩn dụ cho video giải thích.",
-    guide: "b1-minimal-handdrawn.md",
-  },
-  {
-    id: "B2",
-    name: "Vẽ tay nhiều màu",
-    english: "Colorful Hand-Drawn",
-    icon: Palette,
-    color: "#e7bf91",
-    description: "Bối cảnh vẽ tay, màu sắc dịu và những câu chuyện gần gũi.",
-    guide: "b2-colorful-handdrawn.md",
-  },
-  {
-    id: "B3",
-    name: "TV cổ điển",
-    english: "Retro TV",
-    icon: Tv,
-    color: "#b8cfef",
-    description:
-      "Hình ảnh đơn sắc, hiệu ứng CRT và không khí truyền hình hoài cổ.",
-    guide: "b3-television.md",
-  },
-  {
-    id: "B4",
-    name: "Sinh tồn giật gân",
-    english: "Survival Thriller",
-    icon: Flashlight,
-    color: "#e5a691",
-    description:
-      "Truyện tranh tối màu, nhịp dựng căng thẳng và những tình huống sinh tồn.",
-    guide: "b4-survival-storytelling.md",
-  },
-  {
-    id: "B5",
-    name: "Avatar dẫn chuyện",
-    english: "Avatar Explainer",
-    icon: Presentation,
-    color: "#cbb7ec",
-    description:
-      "Nhân vật dẫn chuyện kết hợp các màn diễn giải và hành động minh họa.",
-    guide: "b5-character-explainer.md",
-  },
-  {
-    id: "B6",
-    name: "Hoạt hình meme",
-    english: "Meme Story Animation",
-    icon: Zap,
-    color: "#efca7e",
-    description:
-      "Nhân vật meme, chuyển động giàu năng lượng và tình huống gây cười.",
-    guide: "b6-dynamic-meme.md",
-  },
-  {
-    id: "B7",
-    name: "Sân khấu pixel",
-    english: "Pixel Theater",
-    icon: Gamepad2,
-    color: "#a1d8cc",
-    description:
-      "Thế giới pixel với chuyển động và khung cảnh được dựng bằng code.",
-    guide: "b7-pixel-theater.md",
-  },
-  {
-    id: "B8",
-    name: "Thần thoại Hy Lạp",
-    english: "Greek Mythology",
-    icon: Landmark,
-    color: "#dbcf9a",
-    description:
-      "Nhân vật hoạt hình, bối cảnh cổ đại và câu chuyện thần thoại có chiều sâu.",
-    guide: "b8-greek-mythology.md",
-  },
-  {
-    id: "B9",
-    name: "Hoạt hình bảng trắng",
-    english: "Whiteboard Animation",
-    icon: PencilRuler,
-    color: "#c7d6bc",
-    description:
-      "Các nét vẽ xuất hiện tuần tự để minh họa khái niệm, quy trình và so sánh.",
-    guide: "b9-live-sketch.md",
-  },
-];
+const iconFor = {
+  B1: Paintbrush,
+  B2: Palette,
+  B3: Tv,
+  B4: Flashlight,
+  B5: Presentation,
+  B6: Zap,
+  B7: Gamepad2,
+  B8: Landmark,
+  B9: PencilRuler,
+};
+const styles = CODE_ENGINE_STYLES.map((s) => ({ ...s, icon: iconFor[s.id] }));
 
 function initialStyle() {
   try {
@@ -117,7 +40,7 @@ function initialStyle() {
   }
 }
 
-export default function StyleTaskbar() {
+export default function StyleTaskbar({ codexReady = null, onOpenPipeline }) {
   const [selected, setSelected] = useState(initialStyle);
   const buttons = useRef([]);
   const active = styles.find((style) => style.id === selected);
@@ -158,7 +81,9 @@ export default function StyleTaskbar() {
           <h2>Chọn phong cách tham khảo</h2>
           <span className="style-count">9 phong cách</span>
         </div>
-        <span className="style-engine-note">Preview & xuất: Canvas Engine</span>
+        <span className="style-engine-note">
+          Canvas Engine · Pipeline B1–B9 qua Codex
+        </span>
       </div>
       <div
         className="style-tabs"
@@ -209,12 +134,22 @@ export default function StyleTaskbar() {
           </strong>
           <span>{active.description}</span>
         </p>
-        <span
-          className="style-pipeline-status"
-          title="Chọn phong cách để xem mô tả và hướng dẫn. Pipeline B1–B9 chưa được nối vào nút xuất video của Studio."
+        <button
+          type="button"
+          className={`style-pipeline-status ${codexReady ? "ready" : ""}`}
+          disabled={!onOpenPipeline}
+          onClick={() => onOpenPipeline?.(active.id)}
+          title={
+            codexReady === false
+              ? "Không tìm thấy Codex CLI trên máy. Mở để xem trạng thái."
+              : `Dựng video ${active.id} bằng Codex và skill directing-stickman-videos`
+          }
         >
-          Chưa nối pipeline
-        </span>
+          <Bot size={12} />
+          {codexReady === false
+            ? "Codex chưa sẵn sàng"
+            : `Dựng ${active.id} bằng Codex`}
+        </button>
         <a href={sourceRoot + active.guide} target="_blank" rel="noreferrer">
           Hướng dẫn {active.id}
           <ExternalLink size={11} />

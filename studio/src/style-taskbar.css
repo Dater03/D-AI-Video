@@ -158,13 +158,25 @@
   white-space: nowrap;
 }
 .style-pipeline-status {
-  font-size: 7px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+  font-weight: 650;
   white-space: nowrap;
   color: #b0a084;
-  border: 1px solid #b0a08425;
-  background: #b0a08408;
-  border-radius: 3px;
-  padding: 2px 5px;
+  border: 1px solid #b0a08440;
+  background: #b0a08410;
+  border-radius: 5px;
+  padding: 4px 9px;
+}
+.style-pipeline-status.ready {
+  color: var(--lime-text);
+  background: var(--lime);
+  border-color: transparent;
+}
+.style-pipeline-status:not(:disabled):hover {
+  filter: brightness(1.08);
 }
 .style-description a {
   font-size: 8px;
@@ -249,6 +261,6 @@
     font-size: 7px;
   }
   .style-pipeline-status {
-    font-size: 6px;
+    font-size: 9px;
   }
 }

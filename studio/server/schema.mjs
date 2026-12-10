@@ -43,6 +43,35 @@ const audio = z
     volume: z.number().min(0).max(1),
   })
   .strict();
+export const pipelineRequestSchema = z
+  .object({
+    style: z.enum(["B1", "B2", "B3", "B4", "B5", "B6", "B7", "B8", "B9"], {
+      message: "Chọn phong cách từ B1 đến B9",
+    }),
+    ratio: z.enum(["16:9", "9:16"]),
+    duration: z
+      .number()
+      .int()
+      .min(10, "Thời lượng tối thiểu 10 giây")
+      .max(900, "Thời lượng tối đa 900 giây"),
+    language: z.string().trim().min(2).max(40),
+    topic: z
+      .string()
+      .trim()
+      .min(3, "Nhập chủ đề, kịch bản hoặc link")
+      .max(8000),
+    notes: z.string().trim().max(2000).optional(),
+    voice: mediaSource
+      .refine(
+        (v) => v.startsWith("/media/") && /\.(mp3|wav|m4a|ogg)$/.test(v),
+        "Giọng đọc phải là file âm thanh đã tải lên",
+      )
+      .optional(),
+  })
+  .strict();
+export const pipelineMessageSchema = z
+  .object({ text: z.string().trim().min(1, "Nhập nội dung trả lời").max(4000) })
+  .strict();
 export const projectSchema = z
   .object({
     schemaVersion: z.literal(1),
