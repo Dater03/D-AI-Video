@@ -1,0 +1,11 @@
+$kind: http-request
+name: Unknown render job
+order: 6000
+method: GET
+url: '{{baseUrl}}/api/renders/00000000-0000-0000-0000-000000000000'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |
+      pm.test('Unknown jobs respond 404', () => pm.response.to.have.status(404));
+      pm.test('Unknown job has a readable error', () => pm.expect(pm.response.json().error).to.be.a('string'));

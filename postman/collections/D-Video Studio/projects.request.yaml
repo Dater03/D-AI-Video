@@ -1,0 +1,13 @@
+$kind: http-request
+name: List saved projects
+order: 2000
+method: GET
+url: '{{baseUrl}}/api/projects'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |
+      pm.test('Project list responds 200', () => pm.response.to.have.status(200));
+      const projects = pm.response.json();
+      pm.test('Project list is an array', () => pm.expect(projects).to.be.an('array'));
+      pm.test('Persisted projects keep schema version 1', () => projects.forEach(project => pm.expect(project.schemaVersion).to.eql(1)));

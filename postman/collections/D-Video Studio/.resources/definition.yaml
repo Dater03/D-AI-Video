@@ -1,0 +1,6 @@
+$kind: collection
+name: D-Video Studio
+description: Local contract checks. No cloud or billable provider calls; no project records are created by this collection.
+variables:
+  baseUrl: 'http://127.0.0.1:4317'
+  studioToken: ''

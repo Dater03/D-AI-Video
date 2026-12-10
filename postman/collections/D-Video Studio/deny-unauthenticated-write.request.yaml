@@ -1,0 +1,14 @@
+$kind: http-request
+name: Reject write without session token
+order: 3000
+method: POST
+url: '{{baseUrl}}/api/projects'
+body:
+  type: json
+  content: '{}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |
+      pm.test('Unauthenticated writes respond 403', () => pm.response.to.have.status(403));
+      pm.test('Write failure has a readable error', () => pm.expect(pm.response.json().error).to.be.a('string'));

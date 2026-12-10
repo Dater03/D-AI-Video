@@ -1,0 +1,16 @@
+$kind: http-request
+name: Reject invalid project data
+order: 4000
+method: POST
+url: '{{baseUrl}}/api/projects'
+headers:
+  X-Studio-Token: '{{studioToken}}'
+body:
+  type: json
+  content: '{"schemaVersion":1,"name":"Invalid fixture","scenes":[]}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |
+      pm.test('Invalid project responds 400', () => pm.response.to.have.status(400));
+      pm.test('Validation errors have the contract shape', () => pm.expect(pm.response.json().error).to.be.a('string'));

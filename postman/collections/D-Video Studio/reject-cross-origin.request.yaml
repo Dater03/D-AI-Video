@@ -1,0 +1,16 @@
+$kind: http-request
+name: Reject cross-origin writes
+order: 5000
+method: POST
+url: '{{baseUrl}}/api/projects'
+headers:
+  X-Studio-Token: '{{studioToken}}'
+  Origin: 'https://untrusted.example'
+body:
+  type: json
+  content: '{}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |
+      pm.test('Cross-origin writes respond 403', () => pm.response.to.have.status(403));
